@@ -1,0 +1,41 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {d1,project} from './test-runtime.mjs';
+test('leave migration preserves old deductions; paid and half days respect wages, overtime, audit and locks',async()=>{
+ const dir=mkdtempSync(path.join(os.tmpdir(),'pars-leave-'));const file=path.join(dir,'db.sqlite');let sqlite=new DatabaseSync(file);sqlite.exec('PRAGMA foreign_keys=ON');
+ const journal=JSON.parse(readFileSync(path.join(project,'drizzle/meta/_journal.json'),'utf8'));for(const m of journal.entries.filter(m=>m.idx<5))sqlite.exec(readFileSync(path.join(project,`drizzle/${m.tag}.sql`),'utf8'));
+ sqlite.exec("INSERT INTO employees(id,full_name,hire_date,active,mutation_key,created_at,updated_at)VALUES('old','QA Eski','2020-01-01',0,'q','','');INSERT INTO payroll_periods(month,mutation_key,created_at,updated_at)VALUES('2026-10','q','','');INSERT INTO payroll_rows(id,month,employee_id,employee_name,hire_date,monthly_net_kurus,created_at,updated_at)VALUES('oldrow','2026-10','old','QA Eski','2020-01-01',3000000,'','');INSERT INTO absence_entries(id,row_id,month,absence_date,created_at,updated_at)VALUES('oldabsence','oldrow','2026-10','2026-10-01','','');");
+ for(const m of journal.entries.filter(m=>m.idx>=5))sqlite.exec(readFileSync(path.join(project,`drizzle/${m.tag}.sql`),'utf8'));
+ const RealDate=Date;class FixedDate extends RealDate{constructor(...args){super(...(args.length?args:['2026-11-05T12:00:00Z']));}static now(){return new RealDate('2026-11-05T12:00:00Z').getTime();}}globalThis.Date=FixedDate;
+ const runtime={DB:d1(sqlite),PARS_ADMIN_USER_ID:'owner'};globalThis.__parsTest={env:runtime,headers:new Headers({'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'qa@example.test'})};
+ const staff=await import('../app/api/employees/route.ts'),payroll=await import('../app/api/payroll/route.ts'),leave=await import('../app/api/absences/route.ts'),item=await import('../app/api/absences/[id]/route.ts'),work=await import('../app/api/overtime/route.ts'),bulk=await import('../app/api/overtime/bulk/route.ts');
+ const month='2026-11';let data;const req=(body)=>new Request('https://pars.test/api',{method:'POST',headers:{origin:'https://pars.test','content-type':'application/json'},body:JSON.stringify(body)});const ctx=id=>({params:Promise.resolve({id})});
+ const ok=async(r,status=200)=>{const body=await r.json();assert.equal(r.status,status,JSON.stringify(body));return body;};const get=async(m=month)=>ok(await payroll.GET(new Request(`https://pars.test/api/payroll?month=${m}`)));
+ const person={id:crypto.randomUUID(),fullName:'QA İzin',department:'Test',hireDate:'2020-01-01',active:true,notes:'',monthlyNetKurus:4500000,internalRateKurus:null,internalRateMode:'multiplier',internalMultiplierBps:20000};let rowId;
+ const add=(date,kind,dayUnits)=>({id:crypto.randomUUID(),month,periodVersion:data.period.version,rowId,absenceDate:`${month}-${date}`,kind,dayUnits,note:'QA'});
+ const update=(entry,changes={})=>({action:'update',month,periodVersion:data.period.version,entryVersion:entry.version,absenceDate:entry.absenceDate,note:'QA güncelleme',...changes});
+ try{
+  const old=await get('2026-10');assert.equal(old.absences[0].kind,'absence');assert.equal(old.absences[0].dayUnits,2);assert.equal(old.rows[0].absenceDeductionKurus,100000);assert.equal(old.rows[0].totalKurus,2900000);
+  await ok(await staff.POST(req(person)),201);data=await ok(await payroll.POST(req({month})),201);rowId=data.rows[0].id;
+  const paid=add('01','paid_leave',2);data=await ok(await leave.POST(req(paid)),201);assert.equal(data.rows[0].absenceDays,0);assert.equal(data.rows[0].totalKurus,4500000);assert.equal(data.absences[0].amountKurus,0);
+  const unpaid=add('02','unpaid_leave',1);data=await ok(await leave.POST(req(unpaid)),201);assert.equal(data.rows[0].absenceDays,.5);assert.equal(data.rows[0].absenceDeductionKurus,75000);
+  const absent=add('03','absence',1);data=await ok(await leave.POST(req(absent)),201);assert.equal(data.rows[0].absenceDays,1);assert.equal(data.rows[0].totalKurus,4350000);
+  const overtime=(date,kind='internal')=>({id:crypto.randomUUID(),month,periodVersion:data.period.version,rowId,workDate:`${month}-${date}`,kind,fieldDayAmountKurus:kind==='field'?100000:null,minutes:kind==='internal'?120:0,note:'QA'});
+  assert.equal((await work.POST(req(overtime('01')))).status,409);assert.equal((await bulk.POST(req({...overtime('01'),rowId:undefined,rowIds:[rowId]}))).status,409);
+  data=await ok(await work.POST(req(overtime('02'))),201);assert.equal(data.rows[0].internalAmountKurus,80000);data=await ok(await work.POST(req(overtime('03','field'))),201);assert.equal(data.rows[0].fieldAmountKurus,100000);
+  let a=data.absences.find(a=>a.id===unpaid.id);const v=data.period.version;assert.equal((await item.PATCH(req(update(a,{dayUnits:2})),ctx(a.id))).status,409);data=await get();assert.equal(data.period.version,v);assert.equal(data.absences.find(x=>x.id===unpaid.id).dayUnits,1);
+  a=data.absences.find(a=>a.id===paid.id);data=await ok(await item.PATCH(req(update(a,{kind:'unpaid_leave'})),ctx(a.id)));assert.equal(data.rows[0].absenceDays,2);assert.equal(data.rows[0].absenceDeductionKurus,300000);
+  const extra=add('04','paid_leave',1);data=await ok(await leave.POST(req(extra)),201);a=data.absences.find(a=>a.id===extra.id);data=await ok(await item.PATCH(req(update(a)),ctx(a.id)));const preserved=data.absences.find(x=>x.id===extra.id);assert.equal(preserved.kind,'paid_leave');assert.equal(preserved.dayUnits,1);assert.equal(preserved.amountKurus,0);
+  assert.equal((await leave.POST(req(add('04','unpaid_leave',2)))).status,409);
+  for(const extra of [{kind:'bogus'},{dayUnits:0},{dayUnits:3},{dayUnits:1.5},{absenceDate:'2026-11-31'},{absenceDate:'2026-11-06'}])assert.equal((await leave.POST(req({...add('05','paid_leave',2),...extra}))).status,400);
+  a=data.absences.find(x=>x.id===absent.id);data=await ok(await item.PATCH(req(update(a,{kind:'paid_leave'})),ctx(a.id)));assert.equal(data.rows[0].absenceDays,1.5);assert.equal(data.rows[0].absenceDeductionKurus,225000);assert.equal(data.rows[0].fieldAmountKurus,100000);
+  a=data.absences.find(x=>x.id===paid.id);data=await ok(await item.PATCH(req({action:'void',month,periodVersion:data.period.version,entryVersion:a.version,reason:'QA yanlış tür'}),ctx(a.id)));assert.equal(data.rows[0].absenceDays,.5);assert.equal(data.rows[0].absenceDeductionKurus,75000);assert.equal(data.rows[0].totalKurus,4605000);
+  const audit=sqlite.prepare("SELECT detail FROM payroll_audit WHERE action='absence_updated' ORDER BY created_at,id").all().map(x=>JSON.parse(x.detail));assert.ok(audit.some(x=>x.before.kind==='paid_leave'&&x.input.kind==='unpaid_leave'));
+  data=await ok(await payroll.PATCH(req({action:'lock',month,periodVersion:data.period.version})));assert.equal((await leave.POST(req(add('05','paid_leave',1)))).status,409);a=data.absences.find(x=>!x.voidedAt);assert.equal((await item.PATCH(req(update(a,{kind:'absence'})),ctx(a.id))).status,409);
+  const total=data.rows[0].totalKurus;sqlite.close();sqlite=new DatabaseSync(file);runtime.DB=d1(sqlite);data=await get();assert.equal(data.rows[0].totalKurus,total);assert.equal(data.absences.find(x=>x.id===extra.id).dayUnits,1);assert.equal((await get('2026-10')).rows[0].totalKurus,2900000);
+ }finally{globalThis.Date=RealDate;sqlite.close();rmSync(dir,{recursive:true,force:true});delete globalThis.__parsTest;}
+});

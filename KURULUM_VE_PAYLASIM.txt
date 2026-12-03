@@ -1,0 +1,82 @@
+PARS SOĞUTMA — YEREL AĞDA WEB UYGULAMASI
+30 Kasım 2026 • Yayındaki 20. sürümden uyarlanmıştır.
+
+NE GEREKİYOR?
+Uygulamayı çalıştıracak ana Windows bilgisayarda Node.js 24 veya üstü gerekir.
+Node.js 24 indirme: https://nodejs.org/en/download
+VS Code, ChatGPT hesabı ve Cloudflare hesabı gerekmez.
+Diğer ofis bilgisayarlarında yalnızca güncel bir web tarayıcısı gerekir.
+İlk kurulumda paketlerin indirilmesi için ana bilgisayarda internet gerekir.
+
+1. ANA BİLGİSAYARA KURULUM
+- ZIP dosyasına sağ tıklayıp Tümünü ayıkla seçeneğiyle çıkarın.
+- Klasörü ana bilgisayarın kendi diskinde, örneğin Belgeler klasöründe saklayın.
+- Node.js 24 kurun. Kurulum bittikten sonra yeni bir komut penceresi açın.
+- KURULUM.cmd dosyasını çift tıklayarak çalıştırın.
+- Paketler indirilir ve uygulama derlenir. İlk kurulum birkaç dakika sürebilir.
+- Yönetici kullanıcı adını ve en az 12 karakterli şifrenizi belirleyin.
+  Kullanıcı adında küçük İngilizce harf, rakam, nokta, tire ve alt çizgi kullanın.
+  Şifreyi yazarken karakterler görünmez. Tekrarını da girin.
+- Kurulum tamamlandı mesajından sonra pencereyi kapatabilirsiniz.
+
+2. BAŞLATMA
+- BASLAT.cmd dosyasını çift tıklayın.
+- Ana bilgisayarda tarayıcı otomatik açılır: http://localhost:3000
+- Oluşturduğunuz kullanıcı adı ve şifreyle giriş yapın.
+- Başlatma penceresi açık kaldığı sürece uygulama hizmet verir.
+- Kapatmak için komut penceresinde Ctrl+C kullanın.
+- Bilgisayar kapalıyken, uykuya girdiğinde veya uygulama durduğunda diğer
+  bilgisayarlar bağlanamaz. Kayıtlar diskte korunur.
+
+3. DİĞER OFİS BİLGİSAYARLARINDAN ERİŞİM
+- Yalnızca ana bilgisayarda uygulamayı çalıştırın.
+- Başlatma penceresinde Ofis ağındaki bilgisayarlar başlığının yanındaki adresi
+  diğer bilgisayarlara gönderin. Örnek: http://192.168.1.50:3000
+  Bu örnek IP'yi kopyalamayın; kendi ana bilgisayarınızın adresini kullanın.
+- Adres gösterilemezse ana bilgisayarda Komut İstemi açıp ipconfig yazın.
+  Kullanılan Wi-Fi veya Ethernet bağlantısının IPv4 adresini bulun.
+  Tarayıcı adresi http://IP_ADRESI:3000 biçiminde olur.
+- Diğer bilgisayarda localhost yazmayın; ana bilgisayarın IP adresini yazın.
+- Windows Güvenlik Duvarı Node.js için izin sorarsa yalnızca Özel ağ erişimine
+  izin verin. Ağın Windows'ta güvendiğiniz ofis/Özel ağ olarak seçili olması gerekir.
+- Aynı ofis ağına bağlı cihazlar aynı kayıtları görür ve düzenler.
+  Her bilgisayara yeniden kurulum yapmayın; aynı ana bilgisayarın adresini açın.
+- Bu pakette tek yönetici hesabı vardır. Giriş yapan kişiler aynı yetkilere sahiptir.
+
+4. VERİLER VE YEDEKLEME
+- Tüm kayıtlar ana bilgisayardaki data/pars.sqlite dosyasındadır.
+- Bu dosya public klasöründe tutulmaz; veriye giriş yaparak erişilir.
+- data klasörünü silmeyin. Uygulamayı güncellerken bu klasörü koruyun.
+- Veritabanını paylaşımlı bir ağ klasöründen birden fazla sunucuyla çalıştırmayın.
+- Şifreli yedek alma ve geri yükleme özellikleri korunmuştur.
+- Ofis IP'siyle kullanılan HTTP bağlantısında tarayıcı şifreleme özelliğini
+  sınırlandırabilir. Yedekleme işlemlerini ana bilgisayarda
+  http://localhost:3000 adresinden yapın. HTTPS kullanılırsa diğer cihazlarda
+  da şifreleme kullanılabilir.
+- SIFRE_DEGISTIR.cmd dosyası ana bilgisayarda yönetici şifresini yeniden
+  belirler ve açık oturumları kapatır. Personel ve maaş kayıtlarını silmez.
+
+5. ŞU ANKİ CANLI SİTEDEKİ KAYITLARI TAŞIMA
+Bu ZIP'te gerçek personel/maaş kayıtları veya canlı site anahtarları yoktur.
+Yerel kurulum boş veritabanıyla başlar.
+- Mevcut canlı uygulamada Yedekleme ekranından şifreli .parsbackup dosyası indirin.
+- Ana bilgisayardaki yerel uygulamayı http://localhost:3000 üzerinden açın.
+- Yedekleme > Dosyadan geri yükle bölümünden dosyayı seçip şifresini girin.
+- Önizlemeyi kontrol edip onaylayın. Geri yükleme yerel iş kayıtlarını değiştirir.
+- İşlem yerel yönetici hesabını ve şifrenizi değiştirmez.
+- Canlı site ile bu kurulum arasında otomatik senkronizasyon yoktur.
+
+6. BAĞLANTI SORUNLARI
+- Ana bilgisayarda localhost:3000 açılıyor mu? Başlatma penceresi açık mı?
+- Diğer bilgisayar doğru IP'yi ve :3000 portunu kullanıyor mu?
+- Cihazlar aynı ofis ağında mı? Misafir Wi-Fi cihazları birbirinden ayırabilir.
+- Windows'ta Node.js için Özel ağ izni verildi mi?
+- Ana bilgisayarın IP'si değişirse başlatma penceresindeki yeni adresi kullanın.
+
+TEKNİK BİLGİ VE DOĞRULAMA
+Arayüz: React / Next.js / TypeScript. Yerel sunucu: Node.js.
+Veritabanı: SQLite; mevcut maaş hesapları ve veritabanı göçleri korunmuştur.
+Paket yöneticisi: pnpm 11.25.0; sürümler pnpm-lock.yaml ile sabitlenmiştir.
+Derleme ve HTTP oturum/ortak veri akışları Linux üzerinde kontrol edilmiştir.
+Windows .cmd dosyaları ve gerçek ofis ağınız bu çalışma ortamında denenmemiştir.
+Bu paket kaynak kod ve kurulum dosyalarıdır; hazır bir .exe değildir.

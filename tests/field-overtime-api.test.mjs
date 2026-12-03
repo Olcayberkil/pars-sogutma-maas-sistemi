@@ -1,0 +1,80 @@
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { d1, project } from './test-runtime.mjs';
+import { backupFixture, personId } from './backup-fixture.mjs';
+
+test('manual daily fees preserve historical data through migration, edits, bulk retries, reports, accounts and period locks', async () => {
+  const dir=mkdtempSync(path.join(os.tmpdir(),'pars-field-')), file=path.join(dir,'test.sqlite');
+  let sqlite=new DatabaseSync(file); sqlite.exec('PRAGMA foreign_keys=ON');
+  const journal=JSON.parse(readFileSync(path.join(project,'drizzle/meta/_journal.json'),'utf8'));
+  for(const migration of journal.entries.slice(0,-1)) sqlite.exec(readFileSync(path.join(project,`drizzle/${migration.tag}.sql`),'utf8'));
+  const fixture=backupFixture();
+  for(const [table,rows] of Object.entries(fixture.tables)) for(const row of rows) {
+    const columns=Object.keys(row);
+    sqlite.prepare(`INSERT INTO ${table}(${columns.join(',')}) VALUES(${columns.map(()=>'?').join(',')})`).run(...columns.map(key=>row[key]));
+  }
+  const oldEntry=sqlite.prepare("SELECT * FROM overtime_entries WHERE id='ot-field'").get();
+  const oldRow=sqlite.prepare("SELECT * FROM payroll_rows WHERE id='row-1'").get();
+  const revision=sqlite.prepare('SELECT revision FROM backup_state').get().revision;
+  sqlite.exec(readFileSync(path.join(project,`drizzle/${journal.entries.at(-1).tag}.sql`),'utf8'));
+  assert.deepEqual({...sqlite.prepare("SELECT * FROM overtime_entries WHERE id='ot-field'").get()},{...oldEntry,field_day_amount_kurus:null});
+  assert.deepEqual(sqlite.prepare("SELECT * FROM payroll_rows WHERE id='row-1'").get(),oldRow);
+  assert.equal(sqlite.prepare('SELECT revision FROM backup_state').get().revision,revision);
+  const RealDate=Date;
+  class FixtureDate extends RealDate { constructor(...args){super(...(args.length?args:['2026-11-27T12:00:00Z']));} static now(){return new RealDate('2026-11-27T12:00:00Z').getTime();} }
+  globalThis.Date=FixtureDate;
+  const runtime={ DB:d1(sqlite), PARS_ADMIN_USER_ID:'qa-owner' };
+  globalThis.__parsTest={env:runtime,headers:new Headers({'oai-authenticated-user-id':'qa-owner','oai-authenticated-user-email':'qa@example.test'})};
+  const work=await import('../app/api/overtime/route.ts'),item=await import('../app/api/overtime/[id]/route.ts'),bulk=await import('../app/api/overtime/bulk/route.ts'),payroll=await import('../app/api/payroll/route.ts'),account=await import('../app/api/employees/[id]/account/route.ts'),backup=await import('../app/api/backups/route.ts');
+  const {createReport}=await import('../lib/report-model.ts');
+  const req=(body,method='POST')=>new Request('https://pars.test/api/overtime',{method,headers:{origin:'https://pars.test','content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+  const ctx=id=>({params:Promise.resolve({id})});
+  const ok=async(response,status=200)=>{const body=await response.json();assert.equal(response.status,status,JSON.stringify(body));return body;};
+  let data=await ok(await payroll.GET(new Request('https://pars.test/api/payroll?month=2026-11')));
+  const make=(day,amount)=>({id:crypto.randomUUID(),month:'2026-11',periodVersion:data.period.version,rowId:'row-1',workDate:`2026-11-${day}`,kind:'field',minutes:0,note:'QA manual fee',...(amount===undefined?{}:{fieldDayAmountKurus:amount})});
+  const change=(entry,fee)=>({action:'update',month:data.month,periodVersion:data.period.version,entryVersion:entry.version,workDate:entry.workDate,minutes:0,note:entry.note,fieldDayAmountKurus:fee});
+  try {
+    assert.equal(data.entries.find(e=>e.id==='ot-field').amountKurus,100000);
+    const v=data.period.version;
+    for(const amount of [undefined,null,0,-1,1.5,10000000001,'1500']) assert.equal((await work.POST(req(make('10',amount)))).status,400);
+    assert.equal((await ok(await payroll.GET(new Request('https://pars.test/api/payroll?month=2026-11')))).period.version,v);
+    const first=make('10',175025); data=await ok(await work.POST(req(first)),201);
+    const second=make('11',320000); data=await ok(await work.POST(req(second)),201);
+    assert.equal(data.rows[0].fieldAmountKurus,595025);
+    let entry=data.entries.find(e=>e.id===first.id);
+    assert.equal((await item.PATCH(req(change(entry,null),'PATCH'),ctx(entry.id))).status,400);
+    data=await ok(await item.PATCH(req(change(entry,189099),'PATCH'),ctx(entry.id)));
+    assert.equal(data.rows[0].fieldAmountKurus,609099);
+    assert.equal(data.entries.find(e=>e.id===second.id).amountKurus,320000);
+    assert.equal(data.entries.find(e=>e.id==='ot-field').amountKurus,100000);
+    const detail=JSON.parse(sqlite.prepare("SELECT detail FROM payroll_audit WHERE action='overtime_updated' ORDER BY created_at DESC LIMIT 1").get().detail);
+    assert.equal(detail.before.fieldDayAmountKurus,175025); assert.equal(detail.input.fieldDayAmountKurus,189099);
+    const batch={id:crypto.randomUUID(),month:data.month,periodVersion:data.period.version,rowIds:['row-1'],workDate:'2026-11-12',kind:'field',minutes:0,note:'QA batch',fieldDayAmountKurus:450050};
+    data=await ok(await bulk.POST(req(batch)),201); const batchVersion=data.period.version;
+    data=await ok(await bulk.POST(req(batch))); assert.equal(data.period.version,batchVersion);
+    assert.equal((await bulk.POST(req({...batch,fieldDayAmountKurus:450099}))).status,409);
+    assert.equal((await work.POST(req({...make('13',1000),kind:'internal',minutes:60}))).status,400);
+    entry=data.entries.find(e=>e.id===second.id);
+    data=await ok(await item.PATCH(req({action:'void',month:data.month,periodVersion:data.period.version,entryVersion:entry.version,reason:'QA yanlış tutar'},'PATCH'),ctx(entry.id)));
+    assert.equal(data.rows[0].fieldAmountKurus,739149);
+    const report=createReport(data,'',false,new Date().toISOString());
+    const reportEntries=report.tables.find(t=>t.title==='Mesai ayrıntıları').rows;
+    assert.equal(reportEntries.find(r=>r[1]==='2026-11-10')[4],1890.99);
+    assert.equal(reportEntries.find(r=>r[1]==='2026-11-12')[4],4500.5);
+    const statement=await ok(await account.GET(new Request('https://pars.test/api/account'),ctx(personId)));
+    assert.equal(statement.months.find(r=>r.month===data.month).fieldAmountKurus,739149);
+    const saved=await ok(await backup.GET(new Request('https://pars.test/api/backups')));
+    assert.equal(saved.version,2); assert.equal(saved.tables.overtime_entries.find(e=>e.id===first.id).field_day_amount_kurus,189099);
+    assert.equal(saved.tables.overtime_entries.find(e=>e.id==='ot-field').field_day_amount_kurus,null);
+    data=await ok(await payroll.PATCH(req({month:data.month,periodVersion:data.period.version,action:'lock'},'PATCH')));
+    entry=data.entries.find(e=>e.id===first.id);
+    assert.equal((await item.PATCH(req(change(entry,999999),'PATCH'),ctx(entry.id))).status,409);
+    sqlite.close(); sqlite=new DatabaseSync(file); runtime.DB=d1(sqlite);
+    data=await ok(await payroll.GET(new Request('https://pars.test/api/payroll?month=2026-11')));
+    assert.equal(data.rows[0].fieldAmountKurus,739149); assert.equal(data.period.status,'locked');
+  } finally { globalThis.Date=RealDate; sqlite.close(); rmSync(dir,{recursive:true,force:true}); delete globalThis.__parsTest; }
+});

@@ -1,0 +1,1 @@
+ALTER TABLE `overtime_entries` ADD `field_day_amount_kurus` integer;

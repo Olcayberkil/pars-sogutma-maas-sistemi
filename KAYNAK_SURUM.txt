@@ -1,0 +1,5 @@
+Pars Soğutma yerel ağ sürümü
+Kaynak: yayındaki sürüm 20
+Kaynak commit: f714fe00db3d6a3026ca61debdf36d971eac8287
+Yerel uyarlama: 30 Kasım 2026
+Canlı site verileri ve gizli anahtarları bu pakete dahil değildir.

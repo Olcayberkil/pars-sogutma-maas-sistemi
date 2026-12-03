@@ -1,0 +1,280 @@
+/* The supplied logo keeps its original proportions and colors in both themes. */
+.pars-ui .brand { padding-inline: 7px; }
+.pars-ui .brand-logo { flex: 1; min-width: 0; max-width: 206px; padding: 9px 6px; background: #fff; border-radius: 9px; overflow: hidden; }
+.pars-ui .brand-logo img { display: block; width: 100%; height: auto; }
+.pars-ui .theme-toggle { width: 38px; height: 38px; flex-shrink: 0; border: 1px solid #e4e7ec; background: #fff; color: #667085; border-radius: 10px; }
+.pars-ui .theme-toggle:hover { color: #465fff; border-color: #b9c4ff; background: #f5f7ff; }
+.pars-ui .topbar-right { flex-shrink: 0; }
+@media (min-width: 1024px) {
+  .pars-ui.sidebar-collapsed .brand { padding-inline: 8px; }
+  /* Show the panther from the same, unchanged image when the menu is compact. */
+  .pars-ui.sidebar-collapsed .brand-logo { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; }
+  .pars-ui.sidebar-collapsed .brand-logo img { width: 247px; max-width: none; height: auto; }
+}
+@media (max-width: 1023px) {
+  .pars-ui .brand { padding-right: 44px; }
+}
+@media (max-width: 600px) {
+  .pars-ui .topbar-right { gap: 10px; }
+  .pars-ui .theme-toggle { width: 35px; height: 35px; }
+  .pars-ui .global-search-trigger > span { overflow: hidden; text-overflow: ellipsis; }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #edf2fa;
+  --navy-light: #d0d8e7;
+  --bg: #0d1422;
+  --text: #edf2fa;
+  --muted: #a2afc3;
+  --line: #2a374c;
+  --surface: #141e30;
+  --surface-raised: #1a273c;
+  --surface-hover: #202e45;
+  --accent-soft: #222d51;
+  --accent-text: #a3b3ff;
+  --success-soft: #14352e;
+  --success-text: #73d9ac;
+  --warning-soft: #3a2d1f;
+  --warning-text: #f0c17b;
+  --danger-soft: #3b272b;
+  --danger-text: #f3aa9e;
+
+  .pars-ui {
+    /* Also covers borders on older payroll and account components. */
+    *, *::before, *::after { border-color: var(--line); }
+    .sidebar, .panel, .stat-card, .rule-card, .month-toolbar, .modal,
+    .modal-heading, .attendance-calendar, .attendance-day, .leave-view-tabs,
+    .employee-card, .payroll-mobile-card, .overtime-mobile-card,
+    .command-result, .review-toggle, .next-step-strip, .finance-formula {
+      background: var(--surface); color: var(--text); border-color: var(--line);
+    }
+    .sidebar-content { scrollbar-color: #3b4b65 transparent; }
+    &.sidebar-collapsed .navigation-group { border-color: var(--line); }
+    .topbar { background: #141e30ed; }
+    .workspace-label, .sidebar-security, .global-search-trigger, kbd,
+    .work-summary-footer, .payment-progress-footer, .quick-actions-grid button,
+    .page-date, .modal-footer, .command-footer, .detail-rates > div,
+    .transaction-facts, .payment-audit-list .audit-reason, .history-note,
+    .review-footnote, .attendance-weekday, .attendance-blank, .account-future,
+    .account-planned, .note-card, .calculation-result {
+      background: var(--surface-raised); border-color: var(--line); color: var(--muted);
+    }
+    .topbar-divider, .history-item:not(:last-child)::before,
+    .payment-audit-list > div:not(:last-child)::before { background: var(--line); }
+    .payment-progress-footer > div + div, .tariff-item.field, .tariff-footer,
+    .card-detail-btn, .payroll-mobile-total, .attendance-grid, .attendance-weekday,
+    .attendance-blank, .attendance-detail, .attendance-detail-row, .account-tabs,
+    .account-month-table, .account-ledger-table, .account-month-card, .account-card-links,
+    .backup-counts, .backup-history-list > div, .review-steps > li,
+    .detail-overtime-list > div, .payment-preview > div:last-of-type,
+    .monthly-detail-total > div:last-child { border-color: var(--line); }
+    .sidebar .brand-logo { background: #fff; }
+    .workspace-label strong, .sidebar-bottom strong, .topbar-profile strong,
+    .page-heading h1, .panel-header h2, .modal-heading h2, .stat-value,
+    .gauge-label strong, .backup-summary-title h2, .backup-card-heading h2,
+    .backup-counts strong, .backup-coverage strong, .backup-history-list strong,
+    .detail-intro strong, .rule-card h2, .review-title strong,
+    .transaction-detail-summary > strong, .account-card-heading > strong,
+    .account-card-values strong, .employee-card-rates strong,
+    .payroll-mobile-figures strong, .finance-panel .payroll-mobile-figures strong,
+    .payroll-mobile-total > strong, .overtime-card-amount > strong,
+    .overtime-mobile-card .employee-card-top > div > strong,
+    .work-summary-value strong, .work-summary-copy strong, .small-panel-title h2,
+    .tariff-item h3, .tariff-item strong, .next-step-strip strong, .detail-facts strong,
+    .detail-wage-card strong, .detail-rates strong, .history-content strong,
+    .transaction-facts strong, .payment-audit-list strong, .report-totals strong,
+    .report-notes h3, .attendance-detail-heading h3, .attendance-detail-row strong,
+    .review-step-copy h3, .bulk-person-copy strong, .bulk-summary strong,
+    .bulk-person-amount, .bulk-selection-heading h3, .calc-line > strong,
+    .calc-total > strong, .detail-overtime-list > div > strong,
+    .detail-overtime-list > div > span:first-child > strong, .monthly-detail-total strong {
+      color: var(--text);
+    }
+    .workspace-label small, .workspace-label > svg, .sidebar-bottom small,
+    .nav-eyebrow, .nav-item, .nav-item > svg, .sidebar-security, .sidebar-logout,
+    .access-pill, .topbar-profile small, .page-location, .page-location button,
+    .page-location > span, .page-description, .page-date, .page-date svg,
+    .global-search-trigger, kbd, .stat-top, .stat-note, .stat-value small,
+    .panel-header p, .insight-month, .work-summary-copy small, .work-summary-value small,
+    .work-summary-footer, .work-summary-footer strong, .gauge-label span,
+    .payment-progress-note, .payment-progress-footer span, .payment-progress-footer strong,
+    .quick-actions-grid strong, .small-panel-title, .tariff-item p,
+    .tariff-item strong small, .next-step-strip p, .review-title small,
+    .review-intro, .review-step-copy p, .review-step-copy .review-hint,
+    .tab, .tab span, .search-box, .search-box input, .department-select,
+    .department-select select, .month-control > label, .month-control input,
+    .period-info p, .finance-tabs > button, .leave-view-tabs button,
+    .finance-filters > select, .overtime-filters > select, .leave-person-filter,
+    .report-totals span, .report-notes, .report-timestamp, .report-deduction, .report-check,
+    .attendance-detail-row small, .attendance-no-record, .absence-footnote,
+    .form-intro, .form-field, .form-field small, .form-section-heading,
+    .form-section-heading h3, .form-section-heading span, .active-checkbox strong,
+    .active-checkbox small, .detail-facts small, .detail-facts span,
+    .account-toolbar > div > span, .account-scope, .account-footnote, .account-stamp,
+    .account-tabs button, .account-card-values small, .account-ledger-toolbar p,
+    .account-ledger-toolbar label, .account-ledger-mobile .account-payment-note,
+    .account-ledger-mobile .account-card-heading > span, .account-empty,
+    .backup-copy, .backup-footnote, .backup-key-note, .backup-summary-title p,
+    .backup-counts span, .backup-coverage, .backup-file-size, .backup-loading,
+    .backup-preview-info, .backup-check, .backup-history-list small,
+    .backup-history-empty, .backup-recheck, .command-search, .command-group-title,
+    .command-result strong, .command-result small, .command-empty,
+    .command-empty strong, .empty-state h3, .empty-state p, .monthly-empty h2,
+    .monthly-empty p, .table-footer, .employee-card-rates small,
+    .payroll-mobile-figures small, .finance-panel .payroll-mobile-figures small,
+    .person-name small, .entry-note, .entry-pagination > span,
+    .overtime-mobile-card .employee-card-top > div > small, .overtime-mobile-card > p,
+    .overtime-card-amount, .finance-month-hint, .finance-formula, .finance-formula > strong,
+    .transaction-detail-button > small, .transaction-detail-summary > span:last-child,
+    .transaction-facts span, .payment-audit-list small, .payment-audit-list p,
+    .payment-preview > div, .payment-preview > p, .calc-line, .calc-total > span,
+    .calc-explainer, .detail-intro p, .detail-rates span, .detail-rates > div > small,
+    .monthly-workspace .detail-rates > div > small, .detail-note > span, .detail-note p,
+    .history-heading, .history-heading h3, .history-content p, .history-content small,
+    .detail-overtime-list small, .monthly-detail-total > div, .form-auth-note,
+    .rule-card > p, .rule-card li, .rule-chip, .rule-formula > span, .preview-pill,
+    .rate-config-heading, .rate-config-rule, .rate-config-preview span, .rate-config-explainer,
+    .attendance-caption, .attendance-cut, .attendance-detail-row, .attendance-weekday,
+    .bulk-person-copy small, .bulk-empty, .bulk-summary span, .bulk-help,
+    .note-card p, .note-card > span:last-child, .missing-checkbox, .period-footnote,
+    .monthly-payroll-panel .table-footer > span:last-child, .excluded-list, .muted,
+    .page-footer, .page-footer .footer-dot { color: var(--muted); }
+    .nav-item:hover, .sidebar-logout:hover, .icon-btn:hover, .btn.secondary:hover,
+    .global-search-trigger:hover, .quick-actions-grid button:hover, .review-toggle:hover,
+    .command-result:hover, .attendance-day:hover, .tariff-footer:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-item.selected, .nav-item.selected > svg, .tab.active-tab,
+    .page-location button:hover, .text-btn, .text-btn:hover, .tariff-footer,
+    .card-detail-btn, .person-name:hover strong, .transaction-detail-button:hover > strong,
+    .rate-config-preview strong, .welcome-link, .welcome-link:hover,
+    .work-summary-row:hover .work-summary-copy strong { color: var(--accent-text); }
+    .nav-item.selected, .tab.active-tab span, .nav-item.selected .nav-count,
+    .workspace-icon, .profile-avatar, .topbar-profile .profile-avatar,
+    .review-title-icon, .next-step-icon, .backup-symbol, .command-result-icon,
+    .illustration-avatar, .illustration-mini, .history-marker,
+    .monthly-empty-icon, .review-step-icon { background: var(--accent-soft); color: var(--accent-text); border-color: #34436b; }
+    .nav-count, .tab span, .stat-icon, .tariff-label, .tariff-icon,
+    .insight-month, .backup-history-icon, .note-icon { background: var(--surface-hover); color: var(--muted); }
+    .btn.secondary, .desktop-menu-toggle, .mobile-menu-button, .theme-toggle,
+    .search-box, .money-input, .finance-filters > select, .overtime-filters > select,
+    .leave-person-filter, .bulk-kind-switch button,
+    .form-field :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+      color: var(--text); background: var(--surface-raised); border-color: #3b4b65;
+    }
+    .search-box input, .command-search input, .department-select select { color: var(--text); background: transparent; }
+    .department-select, .form-field .money-input input { background: transparent; }
+    .form-field .money-input input { border: 0; box-shadow: none; }
+    .money-input > span, .money-input:has(input[readonly]) { background: var(--surface-hover); color: var(--muted); }
+    .search-box input::placeholder, .command-search input::placeholder,
+    .form-field input::placeholder, .form-field textarea::placeholder { color: #8f9fb9; }
+    .btn.primary { background: #465fff; border-color: #465fff; color: #fff; }
+    .btn.primary:hover { background: #364de7; border-color: #364de7; }
+    .theme-toggle:hover, .theme-toggle[aria-pressed=true] { background: var(--accent-soft); color: var(--accent-text); border-color: #465985; }
+    .topbar .access-pill svg { color: var(--success-text); }
+    .stat-card.accent { background: #1c2849; border-color: #34436b; }
+    .stat-card.accent .stat-value, .stat-card.accent .stat-icon { color: var(--accent-text); }
+    .stat-card.accent .stat-icon { background: #2a3862; }
+    button.stat-card:hover { border-color: #6077c0; }
+    .gauge-track { stroke: #29364f; }
+    .gauge-value { stroke: #8298ff; }
+    .work-summary-icon.internal, .quick-actions-grid button > span,
+    .avatar, .fixed-rate, .action-summary, .payment-preview, .entry-preview,
+    .period-field-rate, .monthly-detail-total, .period-info, .overtime-rate-config,
+    .rate-config-preview, .rule-formula, .detail-wage-card, .bulk-field-rate,
+    .bulk-summary, .absence-preview { background: var(--accent-soft); color: var(--accent-text); border-color: #34436b; }
+    .fixed-rate strong, .fixed-rate > div strong, .fixed-rate > strong,
+    .action-summary strong, .payment-preview > div > strong, .entry-preview strong,
+    .period-field-rate strong, .period-info strong { color: var(--accent-text); }
+    .fixed-rate small, .fixed-rate > strong > span, .action-summary p,
+    .entry-preview span, .entry-preview p, .absence-preview > div > span { color: var(--muted); }
+    .work-summary-icon.field, .quick-actions-grid button:nth-child(3) > span,
+    .avatar.tone-2, .tariff-item.field .tariff-icon,
+    .status-tag.active, .payment-paid, .payment-none, .period-status.open,
+    .current-tag, .backup-success { background: var(--success-soft); color: var(--success-text); }
+    .work-summary-icon.absence, .quick-actions-grid button:nth-child(4) > span,
+    .avatar.tone-3, .stat-card.warning .stat-icon, .missing-tag, .payment-unknown,
+    .transaction-kind.advance, .leave-form-hint, .ledger-confirm, .overpay-confirm,
+    .bulk-message, .bulk-person.has-conflict, .wage-alert-panel, .wage-comparison,
+    .period-info.missing-info, .action-summary.has-missing,
+    .review-step-copy .review-attention { background: var(--warning-soft); color: var(--warning-text); border-color: #5a4630; }
+    .stat-value.missing-stat-value, .monthly-stats .missing-stat-value,
+    .account-stats .missing-stat-value, .monthly-missing, .known-overpayment,
+    .report-warning, .same-day-note, .calc-warning, .bulk-person-amount.unknown,
+    .bulk-person-copy em, .bulk-person-copy .bulk-person-hint, .absence-preview p,
+    .rate-config-error, .wage-alert-heading, .wage-comparison h3,
+    .action-summary.has-missing strong, .backup-restore-notice { color: var(--warning-text); }
+    .wage-alert-heading p, .wage-alert-row small, .wage-comparison > p,
+    .wage-comparison > small, .wage-comparison-grid dt { color: #d0bda2; }
+    .wage-alert-row strong, .wage-comparison-grid strong, .wage-comparison-grid dd { color: var(--text); }
+    .wage-comparison-grid > div, .wage-comparison-grid > div:last-child { background: var(--surface-raised); border-color: var(--line); }
+    .quick-actions-grid button:nth-child(2) > span, .avatar.tone-1,
+    .period-status.locked, .locked-info { background: #302749; color: #c5b0ff; border-color: #4a3b6b; }
+    .status-tag.inactive, .payment-unpaid, .period-status.not-created,
+    .period-status { background: var(--surface-hover); color: var(--muted); }
+    .payment-partial, .transaction-kind, .kind-tag, .kind-tag.field { background: var(--accent-soft); color: var(--accent-text); border-color: #34436b; }
+    .payment-overpaid { background: var(--warning-soft); color: var(--warning-text); }
+    .overpaid-text, .account-overpaid { color: var(--warning-text) !important; }
+    :is(.employee-table, .payroll-table) { color: var(--muted); }
+    :is(.employee-table, .payroll-table) thead,
+    :is(.employee-table, .payroll-table) th { background: var(--surface-raised); color: var(--muted); border-color: var(--line); }
+    :is(.employee-table, .payroll-table) td { color: var(--muted); border-color: var(--line); }
+    :is(.employee-table, .payroll-table) td strong, .person-name strong,
+    .transaction-detail-button > strong { color: var(--text); }
+    :is(.employee-table, .payroll-table) td small { color: var(--muted); }
+    :is(.employee-table, .payroll-table) tbody tr:hover { background: #1b2840; }
+    .payroll-table .payroll-total-cell { background: var(--surface-raised); }
+    .payroll-total-cell > strong { color: var(--accent-text) !important; }
+    .voided-entry { background: #19202d !important; }
+    .voided-entry td:nth-last-child(2) > strong,
+    .finance-panel .voided-entry td:nth-last-child(2) > strong,
+    .voided-entry .overtime-card-amount > strong { color: #8e9bb0; }
+    .void-tag, .voided-entry .entry-note, .overtime-mobile-card .void-reason { color: #d4a195; }
+    .void-btn { color: var(--danger-text) !important; }
+    .void-btn:hover { background: var(--danger-soft); }
+    .finance-tabs { background: var(--surface-raised); }
+    .finance-tabs > button.selected, .leave-view-tabs button[aria-selected=true],
+    .account-tabs button[aria-selected=true], .bulk-kind-switch button[aria-pressed=true] {
+      background: var(--accent-soft); color: var(--accent-text); border-color: #6077c0;
+    }
+    .attendance-day.future { background: #111a2a; color: #94a3bc; }
+    .attendance-day > strong { color: #c2cde0; }
+    .attendance-day.today > strong { color: var(--accent-text); }
+    .attendance-day.selected, .attendance-day[aria-pressed=true] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px #8295ff; }
+    .leave-paid_leave { color: var(--success-text); }
+    .leave-unpaid_leave { color: var(--warning-text); }
+    .leave-absence { color: var(--danger-text); }
+    .leave-work { color: #98bfff; }
+    .leave-field { color: #c5b0ff; }
+    .bulk-person { background: var(--surface); }
+    .bulk-person.selected { background: var(--accent-soft); }
+    .form-error, .error-banner, .bulk-message.error { background: var(--danger-soft); color: var(--danger-text); border-color: #614048; }
+    .bulk-inline-error, .backup-removed { color: var(--danger-text) !important; }
+    .backup-confirm { background: #231f22; }
+    .backup-card input[type=file]::file-selector-button { background: var(--surface-hover); color: var(--text); }
+    .backup-restore-btn { background: #a05538; border-color: #b96848; color: #fff; }
+    .backup-restore-btn:hover:not(:disabled) { background: #8a4930; }
+    .modal::backdrop { background: #030817a6; }
+    .signin-banner, .signin-banner .btn { background: var(--accent-soft); color: var(--accent-text); border-color: #34436b; }
+    .signin-banner strong, .signin-banner p { color: #c3cef5; }
+    .welcome-card { background: linear-gradient(115deg, #202d51, #19243d); border-color: #34436b; }
+    .welcome-card h2 { color: var(--text); }
+    .welcome-card p { color: #bac7e3; }
+    .welcome-chip { color: var(--accent-text); }
+    .art-id-card { background: linear-gradient(150deg, #40558d, #2a3860); border-color: #6379b0; }
+    .art-line { background: #7c91bf; }
+    .art-avatar { background: #536aa2; }
+    .art-check { background: #8096e0; border-color: #27385d; }
+    .art-floating { background: #26385a; color: #c0d0ff; border-color: #4b608d; }
+    .orbit { border-color: #4b608d66; }
+    .illustration-mini { border-color: var(--surface); }
+    .rule-number, .field-rule .rule-number { color: #293951; }
+    .rule-symbol, .field-rule .rule-symbol { background: var(--accent-soft); color: var(--accent-text); border-color: #34436b; }
+    .field-rule { background: #18293b; border-color: #304b60; }
+    .field-formula { background: #213c4c; color: #b2e2f1; border-color: #36566a; }
+    .rule-chip, .field-rule .rule-chip, .preview-pill { color: var(--muted); }
+    .preview-pill { background: var(--surface-raised); }
+    .toast { background: #253651; color: var(--text); border-color: #4a5f7f; box-shadow: 0 10px 35px #0004; }
+    .toast > svg { color: var(--success-text); }
+    .toast > button { color: var(--muted); }
+  }
+}

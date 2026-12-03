@@ -1,0 +1,8 @@
+strictDepBuilds: true
+allowBuilds:
+  core-js: false
+  esbuild: true
+  fsevents: false
+  sharp: true
+  unrs-resolver: true
+  workerd: true
