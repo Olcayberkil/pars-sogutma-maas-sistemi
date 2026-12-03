@@ -11,6 +11,12 @@ Pars Soğutma için geliştirdiğim, **Cloudflare Workers + D1** üzerinde sıf�
 
 ---
 
+## Tanıtım Videosu
+
+https://github.com/user-attachments/assets/5795ae13-9996-4b6e-b131-2b0c9d27c6a2
+
+---
+
 ## Ekran Görüntüleri
 
 | Genel Bakış — Açık Tema | Genel Bakış — Koyu Tema |
